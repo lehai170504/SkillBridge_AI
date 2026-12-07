@@ -1,5 +1,7 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
+from pgvector.sqlalchemy import Vector 
+from skillbridge_ai.core.config import settings
 
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB
@@ -25,5 +27,6 @@ class JobDescription(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(settings.EMBEDDING_DIM))
 
     user: Mapped["User"] = relationship(back_populates="jobs")

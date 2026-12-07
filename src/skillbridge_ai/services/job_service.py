@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from skillbridge_ai.models.job import JobDescription
 from skillbridge_ai.models.user import User
 from skillbridge_ai.schemas.job import JobCreate
+from skillbridge_ai.services.ai_service import AIService
 
 TECH_KEYWORDS = [
     "python",
@@ -33,12 +34,20 @@ class JobService:
     @classmethod
     def create_job(cls, db: Session, user: User, payload: JobCreate) -> JobDescription:
         skills = cls.extract_basic_skills(payload.raw_content)
+        embedding: list[float] | None = None
+        try:
+            embed_input = f"{payload.title}\n{payload.company or ''}\n{payload.raw_content}"
+            embedding = AIService.embed_text(embed_input)
+        except Exception:
+            embedding = None
+
         job = JobDescription(
             user_id=user.id,
             title=payload.title,
             company=payload.company,
             raw_content=payload.raw_content,
             extracted_skills=skills,
+            embedding=embedding,
         )
         db.add(job)
         db.commit()
@@ -56,4 +65,29 @@ class JobService:
             .offset(skip)
             .limit(limit)
             .all()
+        )
+
+    @staticmethod
+    def search_similar_jobs(
+        db: Session, user: User, query_text: str, limit: int = 5
+    ) -> list[JobDescription]:
+        try:
+            return AIService.find_similar_jobs(
+                db=db, user=user, query_text=query_text, limit=limit
+            )
+        except Exception:
+            return (
+                db.query(JobDescription)
+                .filter(JobDescription.user_id == user.id)
+                .order_by(JobDescription.id.desc())
+                .limit(limit)
+                .all()
+            )
+
+    @staticmethod
+    def get_job(db: Session, user: User, job_id: int) -> JobDescription | None:
+        return (
+            db.query(JobDescription)
+            .filter(JobDescription.id == job_id, JobDescription.user_id == user.id)
+            .first()
         )

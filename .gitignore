@@ -12,3 +12,5 @@ wheels/
 .pytest_cache/
 .ruff_cache/
 *.py[cod]
+.env
+frontend/.env.local
