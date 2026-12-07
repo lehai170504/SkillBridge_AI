@@ -10,7 +10,7 @@ sys.path.append(str(Path(__file__).resolve().parents[1] / "src"))
 
 from skillbridge_ai.core.config import settings
 from skillbridge_ai.core.database import Base
-from skillbridge_ai.models import job  # noqa: F401
+from skillbridge_ai.models import job, user  # noqa: F401
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
