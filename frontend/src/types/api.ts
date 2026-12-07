@@ -10,7 +10,7 @@ export interface UserProfile {
     target_role: string | null;
     experience_years: number;
     skills: string[];
-    raw_cv_text: string | null;
+    cv_raw_text: string | null;
 }
 
 export interface JobDescription {

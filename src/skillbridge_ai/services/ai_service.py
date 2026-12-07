@@ -23,7 +23,7 @@ class AIService:
             return None
 
         response = client.models.embed_content(
-            model="gemini-embedding-001",
+            model=settings.GEMINI_EMBEDDING_MODEL,
             contents=cleaned[:4000],
             config=types.EmbedContentConfig(
                 output_dimensionality=settings.EMBEDDING_DIM
@@ -47,13 +47,14 @@ class AIService:
 
         prompt = (
             "Bạn là AI Career & Technical Mentor. Hãy đối chiếu CV ứng viên và JD dưới đây, "
-            "đánh giá mức độ phù hợp, kỹ năng đã khớp, lỗ hổng kỹ năng và lộ trình học bù đắp theo tuần. "
+            "đánh giá mức độ phù hợp, kỹ năng đã khớp, lỗ hổng kỹ năng và lộ trình "
+            "học bù đắp theo tuần."
             "Trả lời tiếng Việt rõ ràng, thực tế, tập trung vào hành động cụ thể.\n\n"
             f"=== CV ===\n{cv_text[:4000]}\n\n"
             f"=== JD ({job.title} - {job.company or 'N/A'}) ===\n{job.raw_content[:4000]}"
         )
         response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
+            model=settings.GEMINI_MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",

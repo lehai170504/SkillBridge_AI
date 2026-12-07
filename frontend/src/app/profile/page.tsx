@@ -10,12 +10,15 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Upload, X, Plus } from "lucide-react";
+import { useAuthGuard } from "@/hooks/use-auth-guard";
 
 export default function ProfilePage() {
+    const authorized = useAuthGuard();
     const queryClient = useQueryClient();
     const { data: profile, isLoading } = useQuery({
         queryKey: ["me-profile"],
         queryFn: profileService.getMe,
+        enabled: authorized,
     });
 
     const [fullName, setFullName] = useState("");
@@ -58,6 +61,8 @@ export default function ProfilePage() {
         }
         setSkillInput("");
     };
+
+    if (!authorized) return null;
 
     if (isLoading) {
         return (
@@ -172,6 +177,27 @@ export default function ProfilePage() {
                         </Button>
                     </CardContent>
                 </Card>
+
+                {profile?.cv_raw_text && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="text-base">Nội dung CV đã trích xuất từ PDF</CardTitle>
+                            <CardDescription>
+                                Văn bản trích xuất bằng pypdf dùng làm ngữ cảnh đối chiếu với JD
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <details className="rounded-lg border bg-muted/40 p-3">
+                                <summary className="cursor-pointer text-sm font-medium">
+                                    Xem toàn bộ văn bản trích xuất ({profile.cv_raw_text.length} ký tự)
+                                </summary>
+                                <pre className="mt-3 max-h-64 overflow-y-auto whitespace-pre-wrap text-xs text-muted-foreground">
+                                    {profile.cv_raw_text}
+                                </pre>
+                            </details>
+                        </CardContent>
+                    </Card>
+                )}
             </main>
         </div>
     );

@@ -12,8 +12,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { ArrowRight, Plus, Search } from "lucide-react";
+import { useAuthGuard } from "@/hooks/use-auth-guard";
 
 export default function JobsPage() {
+    const authorized = useAuthGuard();
     const queryClient = useQueryClient();
     const [title, setTitle] = useState("");
     const [company, setCompany] = useState("");
@@ -24,6 +26,7 @@ export default function JobsPage() {
     const { data: jobs = [], isLoading } = useQuery({
         queryKey: ["jobs", activeSearch],
         queryFn: () => (activeSearch ? jobService.searchSimilar(activeSearch) : jobService.listJobs()),
+        enabled: authorized,
     });
 
     const createMutation = useMutation({
@@ -37,6 +40,8 @@ export default function JobsPage() {
         },
         onError: () => toast.error("Không thể tạo JD."),
     });
+
+    if (!authorized) return null;
 
     return (
         <div className="min-h-screen bg-muted/20">

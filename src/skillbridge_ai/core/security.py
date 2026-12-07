@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import jwt
 from pwdlib import PasswordHash
@@ -18,10 +18,13 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 def create_access_token(subject: str | int, expires_minutes: int | None = None) -> str:
-    expire_delta = timedelta(
-        minutes=expires_minutes if expires_minutes is not None else settings.ACCESS_TOKEN_EXPIRE_MINUTES
+    minutes = (
+        expires_minutes
+        if expires_minutes is not None
+        else settings.ACCESS_TOKEN_EXPIRE_MINUTES
     )
-    expire_at = datetime.now(timezone.utc) + expire_delta
+    expire_delta = timedelta(minutes=minutes)
+    expire_at = datetime.now(UTC) + expire_delta
     payload = {"sub": str(subject), "exp": expire_at}
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=ALGORITHM)
 

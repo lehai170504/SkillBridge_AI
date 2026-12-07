@@ -26,7 +26,8 @@ class AnalysisService:
                     RoadmapStep(
                         week=1,
                         topic="Đọc kỹ yêu cầu nghiệp vụ & kiến trúc hệ thống trong JD",
-                        action_items=["Liệt kê các bài toán cốt lõi", "Đối chiếu dự án cá nhân tương đương"],
+                        action_items=["Liệt kê các bài toán cốt lõi", 
+                        "Đối chiếu dự án cá nhân tương đương"],
                     )
                 ],
             )
@@ -48,9 +49,10 @@ class AnalysisService:
                 )
             )
 
+        missing_text = ", ".join(missing) if missing else "không có lỗ hổng từ khóa lớn"
         summary = (
             f"Độ khớp sơ bộ {score}% ({len(matched)}/{len(job_skills)} kỹ năng cốt lõi). "
-            f"Ưu tiên lấp lỗ hổng: {', '.join(missing) if missing else 'không có lỗ hổng từ khóa lớn'}."
+            f"Ưu tiên lấp lỗ hổng: {missing_text}."
         )
 
         return SkillGapAnalysisResult(

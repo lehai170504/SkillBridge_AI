@@ -1,7 +1,7 @@
 [project]
 name = "skillbridge-ai"
 version = "0.1.0"
-description = "Add your description here"
+description = "AI-powered CV gap analysis and semantic job matching platform built with FastAPI, pgvector, Gemini, and Next.js"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -9,15 +9,12 @@ dependencies = [
     "email-validator>=2.4.0",
     "fastapi>=0.165.2",
     "google-genai>=3.7.0",
-    "passlib>=1.9.6",
     "pgvector>=0.5.1",
-    "psycopg2-binary>=2.9.13",
     "psycopg[binary]>=3.3.9",
     "pwdlib[argon2,bcrypt]>=0.4.2",
     "pydantic-settings>=2.16.4",
     "pyjwt>=2.15.1",
     "pypdf>=7.3.0",
-    "python-jose>=3.5.0",
     "python-multipart>=0.0.34",
     "sqlalchemy>=2.1.10",
     "uvicorn[standard]>=0.55.0",
@@ -34,4 +31,16 @@ build-backend = "uv_build"
 dev = [
     "httpx>=0.29.0",
     "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "RUF"]
+ignore = [
+    "B008",   # Cho phép Depends(), File(), Query() trong tham số route FastAPI
+    "BLE001", # Cho phép catch Exception làm fallback khi gọi external AI API
 ]

@@ -11,7 +11,10 @@ from skillbridge_ai.services.analysis_service import AnalysisService
 router = APIRouter(prefix="/analyses", tags=["Skill Gap Analysis"])
 
 
-@router.post("/jobs/{job_id}", response_model=AnalysisReportResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/jobs/{job_id}", 
+    response_model=AnalysisReportResponse, 
+    status_code=status.HTTP_201_CREATED)
 def analyze_job_against_cv(
     job_id: int,
     current_user: User = Depends(get_current_user),

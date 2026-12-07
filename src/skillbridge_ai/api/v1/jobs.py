@@ -31,7 +31,9 @@ def list_jobs(
 
 @router.get("/similar", response_model=list[JobResponse])
 def search_similar_jobs(
-    q: str = Query(..., min_length=2, description="Từ khóa hoặc mô tả kỹ năng cần tìm JD tương đồng"),
+    q: str = Query(
+        ..., min_length=2, description="Từ khóa hoặc mô tả kỹ năng cần tìm JD tương đồng"
+    ),
     limit: int = Query(5, ge=1, le=20),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
