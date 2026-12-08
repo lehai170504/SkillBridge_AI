@@ -69,4 +69,10 @@ async def upload_cv_pdf(
     profile.skills = JobService.extract_basic_skills(extracted_text)
     db.commit()
     db.refresh(profile)
+    CVParserService.index_cv_chunks(
+        db=db,
+        user=current_user,
+        cv_text=profile.cv_raw_text,
+        skills=profile.skills,
+    )
     return profile

@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from skillbridge_ai.core.security import create_access_token, hash_password, verify_password
 from skillbridge_ai.models.user import User, UserProfile
 from skillbridge_ai.schemas.user import ProfileUpdate, UserLogin, UserRegister
+from skillbridge_ai.services.cv_parser_service import CVParserService
 
 
 class AuthService:
@@ -65,4 +66,10 @@ class AuthService:
         profile.skills = payload.skills
         db.commit()
         db.refresh(profile)
+        CVParserService.index_cv_chunks(
+            db=db,
+            user=user,
+            cv_text=profile.cv_raw_text,
+            skills=profile.skills,
+        )
         return profile

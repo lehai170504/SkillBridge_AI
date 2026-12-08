@@ -1,3 +1,4 @@
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from skillbridge_ai.models.job import JobDescription
@@ -41,6 +42,14 @@ class JobService:
         except Exception:
             embedding = None
 
+        bind = db.get_bind()
+        full_text = f"{payload.title} {payload.company or ''} {payload.raw_content}".strip()
+        search_vector = (
+            func.to_tsvector("simple", full_text)
+            if bind is not None and bind.dialect.name == "postgresql"
+            else full_text.lower()
+        )
+
         job = JobDescription(
             user_id=user.id,
             title=payload.title,
@@ -48,6 +57,7 @@ class JobService:
             raw_content=payload.raw_content,
             extracted_skills=skills,
             embedding=embedding,
+            search_vector=search_vector,
         )
         db.add(job)
         db.commit()

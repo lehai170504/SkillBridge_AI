@@ -8,6 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from skillbridge_ai.core.database import Base
 
 if TYPE_CHECKING:
+    from skillbridge_ai.models.cv_chunk import CVChunk
     from skillbridge_ai.models.job import JobDescription
 
 
@@ -27,6 +28,9 @@ class User(Base):
         back_populates="user", uselist=False, cascade="all, delete-orphan"
     )
     jobs: Mapped[list["JobDescription"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    cv_chunks: Mapped[list["CVChunk"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
 
