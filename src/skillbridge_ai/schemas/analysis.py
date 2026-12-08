@@ -24,3 +24,16 @@ class AnalysisReportResponse(SkillGapAnalysisResult):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class TailoredBulletItem(BaseModel):
+    original_text: str
+    improved_text: str
+    reason: str
+    matched_keywords: list[str] = Field(default_factory=list)
+
+
+class TailoredCVResponse(BaseModel):
+    tailored_summary: str
+    rewritten_bullets: list[TailoredBulletItem] = Field(default_factory=list)
+    ats_optimization_tips: list[str] = Field(default_factory=list)
