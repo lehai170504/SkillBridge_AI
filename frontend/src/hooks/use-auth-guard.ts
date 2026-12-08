@@ -1,19 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+
+const emptySubscribe = () => () => {};
 
 export function useAuthGuard() {
     const router = useRouter();
-    const [authorized, setAuthorized] = useState(false);
+    const authorized = useSyncExternalStore(
+        emptySubscribe,
+        () => Boolean(localStorage.getItem("skillbridge_token")),
+        () => false
+    );
 
     useEffect(() => {
-        const token = localStorage.getItem("skillbridge_token");
-        if (!token) {
+        if (!localStorage.getItem("skillbridge_token")) {
             router.replace("/login");
-            return;
         }
-        setAuthorized(true);
     }, [router]);
 
     return authorized;

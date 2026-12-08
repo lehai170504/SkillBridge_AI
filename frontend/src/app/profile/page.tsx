@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { profileService } from "@/services/profile.service";
 import { Navbar } from "@/components/layout/Navbar";
@@ -21,24 +21,24 @@ export default function ProfilePage() {
         enabled: authorized,
     });
 
-    const [fullName, setFullName] = useState("");
-    const [targetRole, setTargetRole] = useState("");
-    const [expYears, setExpYears] = useState(0);
-    const [skills, setSkills] = useState<string[]>([]);
+    const [fullNameDraft, setFullName] = useState<string | null>(null);
+    const [targetRoleDraft, setTargetRole] = useState<string | null>(null);
+    const [expYearsDraft, setExpYears] = useState<number | null>(null);
+    const [skillsDraft, setSkills] = useState<string[] | null>(null);
     const [skillInput, setSkillInput] = useState("");
 
-    useEffect(() => {
-        if (profile) {
-            setFullName(profile.full_name || "");
-            setTargetRole(profile.target_role || "");
-            setExpYears(profile.experience_years || 0);
-            setSkills(profile.skills || []);
-        }
-    }, [profile]);
+    const fullName = fullNameDraft ?? profile?.full_name ?? "";
+    const targetRole = targetRoleDraft ?? profile?.target_role ?? "";
+    const expYears = expYearsDraft ?? profile?.experience_years ?? 0;
+    const skills = skillsDraft ?? profile?.skills ?? [];
 
     const updateMutation = useMutation({
         mutationFn: profileService.updateProfile,
         onSuccess: () => {
+            setFullName(null);
+            setTargetRole(null);
+            setExpYears(null);
+            setSkills(null);
             queryClient.invalidateQueries({ queryKey: ["me-profile"] });
             toast.success("Đã cập nhật hồ sơ kỹ năng!");
         },
@@ -48,6 +48,7 @@ export default function ProfilePage() {
     const uploadMutation = useMutation({
         mutationFn: profileService.uploadCvPdf,
         onSuccess: () => {
+            setSkills(null);
             queryClient.invalidateQueries({ queryKey: ["me-profile"] });
             toast.success("Đã trích xuất CV PDF thành công!");
         },

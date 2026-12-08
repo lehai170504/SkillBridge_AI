@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -45,11 +45,7 @@ function InterviewRoomContent() {
         enabled: !Number.isNaN(jobId),
     });
 
-    useEffect(() => {
-        if (!session && existingSessions.length > 0) {
-            setSession(existingSessions[0]);
-        }
-    }, [existingSessions, session]);
+    const activeSession = session ?? existingSessions[0] ?? null;
 
     const startMutation = useMutation({
         mutationFn: () => interviewService.startInterview(jobId),
@@ -83,19 +79,19 @@ function InterviewRoomContent() {
         onError: () => toast.error("Không thể gửi câu trả lời."),
     });
 
-    const totalQuestions = session?.questions_json.length || 5;
-    const answeredCount = session?.transcript_json.length || 0;
+    const totalQuestions = activeSession?.questions_json.length || 5;
+    const answeredCount = activeSession?.transcript_json.length || 0;
     const currentQuestion =
-        session && session.status === "in_progress"
-            ? session.questions_json.find(
-                  (q) => !session.transcript_json.some((t) => t.question_index === q.index)
+        activeSession && activeSession.status === "in_progress"
+            ? activeSession.questions_json.find(
+                  (q) => !activeSession.transcript_json.some((t) => t.question_index === q.index)
               )
             : null;
 
     const handleSendAnswer = () => {
-        if (!session || !currentQuestion || !answerInput.trim()) return;
+        if (!activeSession || !currentQuestion || !answerInput.trim()) return;
         answerMutation.mutate({
-            sessionId: session.id,
+            sessionId: activeSession.id,
             answer: answerInput.trim(),
             questionIndex: currentQuestion.index,
         });
@@ -114,7 +110,7 @@ function InterviewRoomContent() {
                         Quay lại chi tiết JD
                     </Link>
                     <Button
-                        variant={session ? "outline" : "default"}
+                        variant={activeSession ? "outline" : "default"}
                         onClick={() => startMutation.mutate()}
                         disabled={startMutation.isPending || Number.isNaN(jobId)}
                     >
@@ -123,7 +119,7 @@ function InterviewRoomContent() {
                         ) : (
                             <Sparkles className="mr-2 h-4 w-4" />
                         )}
-                        {session ? "Bắt đầu phiên phỏng vấn mới" : "Bắt đầu phỏng vấn AI (5 câu)"}
+                        {activeSession ? "Bắt đầu phiên phỏng vấn mới" : "Bắt đầu phỏng vấn AI (5 câu)"}
                     </Button>
                 </div>
 
@@ -137,14 +133,14 @@ function InterviewRoomContent() {
                             Gemini đóng vai Senior Technical Interviewer đặt câu hỏi xoáy vào các kỹ năng còn thiếu trong CV của bạn
                         </CardDescription>
                     </CardHeader>
-                    {session && (
+                    {activeSession && (
                         <CardContent className="space-y-2">
                             <div className="flex items-center justify-between text-xs text-muted-foreground">
                                 <span>
                                     Tiến độ: {answeredCount}/{totalQuestions} câu hỏi
                                 </span>
-                                <Badge variant={session.status === "completed" ? "default" : "secondary"}>
-                                    {session.status === "completed" ? "Đã hoàn thành" : "Đang phỏng vấn"}
+                                <Badge variant={activeSession.status === "completed" ? "default" : "secondary"}>
+                                    {activeSession.status === "completed" ? "Đã hoàn thành" : "Đang phỏng vấn"}
                                 </Badge>
                             </div>
                             <Progress value={(answeredCount / totalQuestions) * 100} className="h-2" />
@@ -152,7 +148,7 @@ function InterviewRoomContent() {
                     )}
                 </Card>
 
-                {session?.transcript_json.map((entry) => (
+                {activeSession?.transcript_json.map((entry) => (
                     <Card key={entry.question_index} className="space-y-2">
                         <CardHeader className="pb-2">
                             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -247,16 +243,16 @@ function InterviewRoomContent() {
                     </Card>
                 )}
 
-                {session?.status === "completed" && (
+                {activeSession?.status === "completed" && (
                     <Card className="border-emerald-300 bg-emerald-50/40 dark:border-emerald-900 dark:bg-emerald-950/20">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-lg text-emerald-800 dark:text-emerald-300">
                                 <Trophy className="h-5 w-5" />
-                                Tổng kết buổi phỏng vấn — {session.overall_score}/10 điểm
+                                Tổng kết buổi phỏng vấn — {activeSession.overall_score}/10 điểm
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-sm leading-relaxed">{session.feedback}</p>
+                            <p className="text-sm leading-relaxed">{activeSession.feedback}</p>
                         </CardContent>
                     </Card>
                 )}
