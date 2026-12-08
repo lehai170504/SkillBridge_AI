@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     GEMINI_EMBEDDING_MODEL: str = "text-embedding-004"
     EMBEDDING_DIM: int = 768
 
+    # Redis
+    REDIS_URL: str = "redis://localhost:6379/0"
+
     # CORS
     CORS_ORIGINS: list[str] = ["http://localhost:3000"]
 

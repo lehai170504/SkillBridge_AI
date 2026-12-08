@@ -41,17 +41,19 @@ def client(db_session, monkeypatch):
     monkeypatch.setattr(
         AIService,
         "embed_text",
-        lambda self, text: [0.1] * 768,
+        classmethod(lambda cls, text: [0.1] * 768),
     )
     monkeypatch.setattr(
         AIService,
         "generate_gap_analysis_with_llm",
-        lambda self, *args, **kwargs: {
-            "match_score": 82,
-            "missing_skills": ["Kubernetes"],
-            "strengths": ["FastAPI", "PostgreSQL"],
-            "roadmap": ["Practice container orchestration"],
-        },
+        classmethod(
+            lambda cls, *args, **kwargs: {
+                "match_score": 82,
+                "missing_skills": ["Kubernetes"],
+                "strengths": ["FastAPI", "PostgreSQL"],
+                "roadmap": ["Practice container orchestration"],
+            }
+        ),
     )
 
     with TestClient(app) as test_client:
